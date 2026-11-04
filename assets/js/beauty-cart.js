@@ -113,4 +113,95 @@
       form.submit(); // dự phòng: gửi form như cũ
     });
   });
+
+  /* ===== Trang giỏ hàng: đổi số lượng -> tự cập nhật giá tiền, không cần bấm "Cập nhật giỏ hàng" ===== */
+  (function liveCart() {
+    var form = document.querySelector('.bv-cart-lines');
+    if (!form) return;
+    var seq = 0, timer = null;
+
+    // Thêm nút - / + quanh ô số lượng.
+    form.querySelectorAll('.bv-qty').forEach(function (label) {
+      var input = label.querySelector('input[type="number"]');
+      if (!input || label.classList.contains('is-stepper')) return;
+      label.classList.add('is-stepper');
+      [['-1', '\u2212', 'Giảm số lượng'], ['1', '+', 'Tăng số lượng']].forEach(function (d, i) {
+        var b = document.createElement('button');
+        b.type = 'button'; b.className = 'bw-qty__btn'; b.setAttribute('data-dir', d[0]);
+        b.setAttribute('aria-label', d[2]); b.textContent = d[1];
+        if (i === 0) label.insertBefore(b, input); else label.appendChild(b);
+      });
+    });
+
+    function rowId(el) { var r = el.closest('.bv-cart-row'); return r ? r.getAttribute('data-id') : ''; }
+    function setText(sel, v) { var el = document.querySelector(sel); if (el && v != null) el.textContent = v; }
+    function busy(on) { var s = document.querySelector('.bv-cart-summary'); if (s) s.style.opacity = on ? '.55' : ''; }
+
+    function send(id, qty, op) {
+      var my = ++seq;
+      busy(true);
+      var body = new URLSearchParams();
+      body.set('action', 'beauty_cart_update');
+      body.set('product_id', id);
+      body.set('qty', qty);
+      body.set('op', op || 'set');
+      fetch(cfg.ajaxUrl, {
+        method: 'POST', credentials: 'same-origin',
+        headers: { 'Content-Type': 'application/x-www-form-urlencoded; charset=UTF-8' },
+        body: body.toString()
+      }).then(function (r) { if (!r.ok) throw new Error('http ' + r.status); return r.json(); })
+        .then(function (res) {
+          if (my !== seq) return; // đã có yêu cầu mới hơn
+          if (!res || !res.success) throw new Error('bad');
+          var d = res.data;
+          if (d.empty) { window.location.reload(); return; }
+          var present = {};
+          d.lines.forEach(function (l) {
+            present[l.id] = 1;
+            var row = form.querySelector('.bv-cart-row[data-id="' + l.id + '"]');
+            if (!row) return;
+            var tot = row.querySelector('.bv-cart-total'); if (tot) tot.textContent = l.total;
+            var inp = row.querySelector('input[type="number"]');
+            if (inp && document.activeElement !== inp) inp.value = l.qty;
+          });
+          form.querySelectorAll('.bv-cart-row').forEach(function (row) {
+            if (!present[row.getAttribute('data-id')]) row.remove();
+          });
+          setText('[data-bv="subtotal"]', d.subtotal);
+          setText('[data-bv="shipping"]', d.shipping);
+          setText('[data-bv="grand"]', d.grand);
+          setCount(d.count);
+          busy(false);
+        })
+        .catch(function () { if (my === seq) { busy(false); form.submit(); } }); // dự phòng: gửi form như cũ
+    }
+
+    function schedule(input) {
+      clearTimeout(timer);
+      var id = rowId(input);
+      var v = Math.max(1, Math.min(99, parseInt(input.value, 10) || 1));
+      timer = setTimeout(function () { send(id, v, 'set'); }, 350);
+    }
+
+    form.addEventListener('click', function (e) {
+      var b = e.target.closest('.bw-qty__btn');
+      if (b) {
+        var input = b.parentNode.querySelector('input[type="number"]');
+        var v = (parseInt(input.value, 10) || 1) + parseInt(b.getAttribute('data-dir'), 10);
+        v = Math.max(1, Math.min(99, v));
+        input.value = v;
+        schedule(input);
+        return;
+      }
+      var rm = e.target.closest('.bv-cart-remove');
+      if (rm) { e.preventDefault(); clearTimeout(timer); send(rowId(rm), 0, 'remove'); }
+    });
+    form.addEventListener('input', function (e) {
+      if (e.target.matches('input[type="number"]')) schedule(e.target);
+    });
+    form.addEventListener('submit', function (e) { // Enter trong ô số lượng: cập nhật ngay, không tải lại trang
+      if (e.submitter && e.submitter.classList.contains('bv-cart-remove')) return;
+      e.preventDefault();
+    });
+  })();
 })();

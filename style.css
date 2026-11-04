@@ -516,7 +516,7 @@ a.page-numbers:hover{background:#f3eadf;border-color:var(--spa-gold,#c9a96e)}
 .header-search-toggle,.header-cart{position:relative;display:inline-grid;place-items:center;width:44px;height:44px;padding:0;border-radius:50%;border:1px solid var(--spa-border);background:#fff;color:var(--spa-brown);font-size:0;line-height:1;cursor:pointer;transition:background .2s,color .2s,border-color .2s,transform .2s,box-shadow .2s}
 .header-search-toggle:hover,.header-cart:hover{background:var(--spa-brown);border-color:var(--spa-brown);color:#fff;transform:translateY(-1px);box-shadow:0 6px 16px rgba(96,75,63,.18)}
 .header-search-toggle svg,.header-cart svg{display:block;width:20px;height:20px}
-.cart-count,.cart-count.is-zero{display:none}
+.cart-count.is-zero{display:none}
 .header-cta{height:44px;padding:0 24px;border-radius:999px;font-size:14px;margin-left:4px}
 @media(max-width:1100px){.header-inner{gap:12px}.brand-logo{width:190px}.header-cta{padding:0 16px}.main-nav .beauty-primary-menu{gap:12px}.main-nav .beauty-primary-menu>li>a{font-size:13px}}
 @media(max-width:900px){
