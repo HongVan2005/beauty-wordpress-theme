@@ -10,3 +10,11 @@ Thumbs.db
 
 *.bak
 *.bak2
+
+*.bak
+*.bak2
+*.bak-*
+*.before-*
+*.zip
+/beauty-theme-v9_7-fixed/
+/beauty-wordpress-theme-v2/

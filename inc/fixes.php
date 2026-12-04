@@ -174,7 +174,7 @@ function beauty_fix_cart_assets() {
         }
         return;
     }
-    wp_enqueue_script('beauty-cart', get_template_directory_uri() . '/assets/js/beauty-cart.js', array(), BEAUTY_SPA_VERSION . '.1', true);
+    wp_enqueue_script('beauty-cart', get_template_directory_uri() . '/assets/js/beauty-cart.js', array(), (string) @filemtime(get_template_directory() . '/assets/js/beauty-cart.js'), true);
     wp_localize_script('beauty-cart', 'beautyCart', array('ajaxUrl' => admin_url('admin-ajax.php')));
 }
 add_action('wp_enqueue_scripts', 'beauty_fix_cart_assets', 99);

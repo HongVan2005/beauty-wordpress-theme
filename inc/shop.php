@@ -120,7 +120,7 @@ add_action('wp_body_open', 'beauty_cart_toast', 20);
 
 /* ---------- Form dùng trong thẻ/chi tiết sản phẩm ---------- */
 function beauty_add_to_cart_form($id, $detail = false) {
-    if (beauty_use_woocommerce()) return '';
+    if (beauty_use_woocommerce()) return function_exists('bw_wc_add_to_cart_html') ? bw_wc_add_to_cart_html($id, $detail) : '';
     if ('het-hang' === get_post_meta($id, '_p_stock', true)) return '<span class="bv-soldout">Hết hàng</span>';
     if (!beauty_product_purchasable($id)) return '<a class="btn" href="' . esc_url(home_url('/lien-he/')) . '">Liên hệ đặt mua</a>';
     /* [FIX 3] NÚT GIỎ HÀNG - thẻ sản phẩm dùng liên kết chuẩn WooCommerce; JS (beauty-cart.js) thêm bằng AJAX,
@@ -261,7 +261,7 @@ function beauty_cart_shortcode() {
       <form method="post" action="<?php echo esc_url(admin_url('admin-post.php')); ?>" class="bv-cart-lines">
         <input type="hidden" name="action" value="beauty_cart"><input type="hidden" name="op" value="update">
         <?php foreach ($d['lines'] as $l) : ?>
-        <div class="bv-cart-row">
+        <div class="bv-cart-row" data-id="<?php echo (int) $l['id']; ?>">
           <a class="bv-cart-thumb" href="<?php echo esc_url(get_permalink($l['id'])); ?>"><?php echo beauty_product_image($l['id'], 'thumbnail'); ?></a>
           <div class="bv-cart-info"><a href="<?php echo esc_url(get_permalink($l['id'])); ?>"><strong><?php echo esc_html($l['title']); ?></strong></a><small><?php echo esc_html($l['size']); ?></small><span><?php echo esc_html(beauty_money($l['price'])); ?></span></div>
           <label class="bv-qty"><span class="screen-reader-text">Số lượng</span><input type="number" min="1" max="99" name="qty_map[<?php echo (int) $l['id']; ?>]" value="<?php echo (int) $l['qty']; ?>" inputmode="numeric"></label>
@@ -269,10 +269,10 @@ function beauty_cart_shortcode() {
           <button class="bv-cart-remove" type="submit" name="remove" value="<?php echo (int) $l['id']; ?>" aria-label="<?php echo esc_attr('Xóa ' . $l['title']); ?>">×</button>
         </div>
         <?php endforeach; ?>
-        <div class="bv-actions"><button class="btn btn-outline" type="submit">Cập nhật giỏ hàng</button><a class="btn btn-outline" href="<?php echo esc_url(beauty_shop_url()); ?>">Tiếp tục mua sắm</a></div>
+        <div class="bv-actions"><button class="screen-reader-text" type="submit">Cập nhật giỏ hàng</button><a class="btn btn-outline" href="<?php echo esc_url(beauty_shop_url()); ?>">Tiếp tục mua sắm</a></div>
       </form>
       <aside class="bv-cart-summary bv-side-card"><h3>Tổng đơn hàng</h3>
-        <dl><div><dt>Tạm tính</dt><dd><?php echo esc_html(beauty_money($d['subtotal'])); ?></dd></div><div><dt>Vận chuyển</dt><dd><?php echo $ship ? esc_html(beauty_money($ship)) : 'Miễn phí / spa báo khi xác nhận'; ?></dd></div><div class="bv-cart-grand"><dt>Tổng cộng</dt><dd><?php echo esc_html(beauty_money($d['subtotal'] + $ship)); ?></dd></div></dl>
+        <dl><div><dt>Tạm tính</dt><dd data-bv="subtotal"><?php echo esc_html(beauty_money($d['subtotal'])); ?></dd></div><div><dt>Vận chuyển</dt><dd data-bv="shipping"><?php echo $ship ? esc_html(beauty_money($ship)) : 'Miễn phí / spa báo khi xác nhận'; ?></dd></div><div class="bv-cart-grand"><dt>Tổng cộng</dt><dd data-bv="grand"><?php echo esc_html(beauty_money($d['subtotal'] + $ship)); ?></dd></div></dl>
         <a class="btn" href="<?php echo esc_url(beauty_checkout_url()); ?>">Tiến hành thanh toán</a>
       </aside>
     </div>
@@ -308,7 +308,7 @@ function beauty_checkout_shortcode() {
     $o = wp_parse_args($beauty_checkout_state['old'], array('name' => '', 'phone' => '', 'email' => '', 'address' => '', 'note' => '', 'payment' => 'cod'));
     foreach ($beauty_checkout_state['errors'] as $err) echo '<div class="notice error">' . esc_html($err) . '</div>'; ?>
     <div class="bv-cart">
-      <form method="post" class="bv-checkout-form booking-form" action="<?php echo esc_url(beauty_checkout_url()); ?>">
+      <form id="bv-checkout-form" method="post" class="bv-checkout-form booking-form" action="<?php echo esc_url(beauty_checkout_url()); ?>">
         <?php wp_nonce_field('beauty_checkout', 'beauty_checkout_nonce'); ?>
         <div class="screen-reader-text" aria-hidden="true"><label>Website<input type="text" name="website" tabindex="-1" autocomplete="off"></label></div>
         <h3>Thông tin nhận hàng</h3>
@@ -318,15 +318,15 @@ function beauty_checkout_shortcode() {
         <label>Địa chỉ nhận hàng *<textarea name="co_address" rows="3" required autocomplete="street-address"><?php echo esc_textarea($o['address']); ?></textarea></label>
         <label>Ghi chú<textarea name="co_note" rows="2"><?php echo esc_textarea($o['note']); ?></textarea></label>
         <fieldset class="bv-pay"><legend>Phương thức thanh toán</legend>
-          <label><input type="radio" name="co_payment" value="cod" <?php checked($o['payment'], 'cod'); ?>> Thanh toán khi nhận hàng</label>
-          <label><input type="radio" name="co_payment" value="bank" <?php checked($o['payment'], 'bank'); ?>> Chuyển khoản (spa gửi thông tin sau khi xác nhận)</label>
-        </fieldset>
-        <button class="btn" type="submit">Đặt hàng</button>
-        <p class="bv-note">Đơn hàng chỉ có hiệu lực sau khi spa liên hệ xác nhận.</p>
+<label class="bv-pay-opt"><input type="radio" name="co_payment" value="cod" <?php checked($o['payment'], 'cod'); ?>><span class="bv-pay-ico"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2.5" y="6" width="19" height="12" rx="2.5"/><circle cx="12" cy="12" r="2.6"/><path d="M6 9.5v.01M18 14.5v.01"/></svg></span><span class="bv-pay-txt"><strong>Thanh toán khi nhận hàng</strong><small>Trả tiền mặt khi nhận sản phẩm</small></span></label>
+<label class="bv-pay-opt"><input type="radio" name="co_payment" value="bank" <?php checked($o['payment'], 'bank'); ?>><span class="bv-pay-ico"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 9.5 12 4l9 5.5M5 10v7M9.5 10v7M14.5 10v7M19 10v7M3 20h18"/></svg></span><span class="bv-pay-txt"><strong>Chuyển khoản ngân hàng</strong><small>Spa gửi thông tin chuyển khoản sau khi xác nhận</small></span></label>
+</fieldset>
       </form>
       <aside class="bv-cart-summary bv-side-card"><h3>Đơn hàng của bạn</h3>
         <ul class="bv-side-list"><?php foreach ($d['lines'] as $l) : ?><li><?php echo esc_html($l['title'] . ' × ' . $l['qty']); ?><strong><?php echo esc_html(beauty_money($l['total'])); ?></strong></li><?php endforeach; ?></ul>
         <dl><div><dt>Vận chuyển</dt><dd><?php echo $ship ? esc_html(beauty_money($ship)) : 'Miễn phí / spa báo khi xác nhận'; ?></dd></div><div class="bv-cart-grand"><dt>Tổng cộng</dt><dd><?php echo esc_html(beauty_money($d['subtotal'] + $ship)); ?></dd></div></dl>
+ <button class="btn bv-place" type="submit" form="bv-checkout-form">Đặt hàng</button>
+ <p class="bv-note">Đơn hàng chỉ có hiệu lực sau khi spa liên hệ xác nhận.</p>
       </aside>
     </div>
     <?php return ob_get_clean();

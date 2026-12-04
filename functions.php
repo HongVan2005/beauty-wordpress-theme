@@ -780,6 +780,9 @@ add_action('init', 'beauty_v71_fix_service_images', 85);
 
 require_once get_template_directory() . '/inc/v8.php';
 require_once get_template_directory() . '/inc/shop.php';
+require_once get_template_directory() . '/inc/cart-live.php'; /* [CART] giỏ hàng tích hợp tự cập nhật bằng AJAX */
+require_once get_template_directory() . '/inc/woo-bridge.php'; /* [WOO] cầu nối spa_product -> giỏ hàng WooCommerce */
+require_once get_template_directory() . '/inc/woocommerce.php'; /* [WOO] giao diện giỏ hàng + thanh toán + badge */
 require_once get_template_directory() . '/inc/compat.php';
 require_once get_template_directory() . '/inc/fixes.php'; /* [FIX 1][FIX 3] */
 require_once get_template_directory() . '/inc/v9-fixes.php'; /* [V9 FIX 1-4] ảnh sản phẩm, giới thiệu, album, combo */
