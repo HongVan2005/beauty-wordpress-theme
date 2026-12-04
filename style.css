@@ -1817,3 +1817,40 @@ html body [class*="product-card"] h3 {
     height: 100%;
 }
 
+
+/* Nut len dau trang */
+.bv-top {
+  position: fixed;
+  right: 32px;
+  bottom: 280px;
+  width: 44px;
+  height: 44px;
+  border: 0;
+  border-radius: 50%;
+  background: #5a4636;
+  color: #fff;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  box-shadow: 0 6px 16px rgba(0, 0, 0, .25);
+  opacity: 0;
+  visibility: hidden;
+  transform: translateY(10px);
+  transition: opacity .3s, transform .3s, background .3s, visibility .3s;
+  z-index: 9998;
+}
+.bv-top.show { opacity: 1; visibility: visible; transform: none; }
+.bv-top:hover { background: #7a6049; }
+
+/* Nut len dau trang: bo khung, chi con mui ten */
+.bv-top {
+  width: 36px;
+  height: 36px;
+  background: transparent;
+  box-shadow: none;
+  border-radius: 0;
+  color: #5a4636;
+}
+.bv-top svg { width: 26px; height: 26px; stroke-width: 2.4; }
+.bv-top:hover { background: transparent; color: #a8834f; transform: translateY(-3px); }

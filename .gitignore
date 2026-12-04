@@ -7,3 +7,6 @@
 *.rej
 .DS_Store
 Thumbs.db
+
+*.bak
+*.bak2

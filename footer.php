@@ -78,4 +78,28 @@ $beauty_map = beauty_map_url();
  <?php if ($beauty_facebook) : ?><a class="bv-dock-fb" href="<?php echo esc_url($beauty_facebook); ?>" target="_blank" rel="noopener"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M14 8h2.5V4.5H14A3.5 3.5 0 0 0 10.5 8v2H8v3.5h2.5V21H14v-7.5h2.4l.6-3.5H14V8.6c0-.4.2-.6.6-.6z"/></svg><span>Facebook</span></a><?php endif; ?>
  <?php if ($beauty_map) : ?><a class="bv-dock-map" href="<?php echo esc_url($beauty_map); ?>" target="_blank" rel="noopener"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 21s7-6 7-11a7 7 0 0 0-14 0c0 5 7 11 7 11z"/><circle cx="12" cy="10" r="2.5"/></svg><span>Google Map</span></a><?php endif; ?>
 </nav>
-<?php wp_footer(); ?></body></html>
+<button type="button" id="bvTop" class="bv-top" aria-label="Lên đầu trang" title="Lên đầu trang">
+ <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><polyline points="18 15 12 9 6 15"/></svg>
+</button>
+<script>
+(function () {
+  var btn = document.getElementById('bvTop');
+  var dock = document.querySelector('.bv-dock');
+  if (!btn) return;
+  function place() {
+    if (!dock) return;
+    var r = dock.getBoundingClientRect();
+    if (!r.height) return;
+    btn.style.bottom = (window.innerHeight - r.top + 12) + 'px';
+    btn.style.right = Math.max(4, document.documentElement.clientWidth - r.right + (r.width - 36) / 2) + 'px';
+  }
+  function toggle() { btn.classList.toggle('show', window.scrollY > 300); }
+  window.addEventListener('scroll', toggle, { passive: true });
+  window.addEventListener('resize', place);
+  window.addEventListener('load', place);
+  btn.addEventListener('click', function () {
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  });
+  place(); toggle();
+})();
+</script><?php wp_footer(); ?></body></html>
